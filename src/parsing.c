@@ -41,9 +41,9 @@ char	get_option(char *option, t_ping_ctx *ping_ctx) {
 			return 'v';
 		} else {
 			ping_ctx->opt = INVALID;
-			fprintf(stderr, "ft_ping: invalid option --'%c'\n", option[i]);
+			fprintf(stderr, "ft_ping: invalid option --'%c'\n", option[1]);
 			fprintf(stderr, "Try 'ping --help' or 'ping --usage' for more information.\n");
-			return option[i];
+			return option[1];
 		}
 }
 
@@ -73,25 +73,27 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 
 	ping_ctx->opt = NO_OPT;
 	while (*tmp) {
-		if (!*tmp || *tmp == '\0') {
+		if (!*tmp || *tmp[0] == '\0') {
 			fprintf(stderr, "ft_ping: unknown host\n");
-			return(0);
+			return (1);
 		}
 		if ((*tmp)[0] == '-') {
 			char c = get_option(*tmp, ping_ctx);
-			if (argc == 1 && c == 'v' && ping_ctx->opt == VERBOSE) {
+			if (c == '\0')
+				return (1);
+			else if (c == '?')
+				return (0);
+			else if (argc == 1 && c == 'v' && ping_ctx->opt == VERBOSE) {
 				fprintf(stderr, "ft_ping: missing host operand\n");
 				fprintf(stderr, "Try 'ping --help' or 'ping --usage' for more information.\n");
  				return (127);
 			}
-			if (ping_ctx->opt == INVALID)
+			else if (c != 'v')
 				return (64);
-			if (ping_ctx->opt == '?')
-				return (0);
 		} else {
 			if (contain_space_char(*tmp)) {
 				fprintf(stderr, "ft_ping: unknown host\n");
-				return(0);	
+				return(1);
 			}
 			get_hostname(*tmp, ping_ctx);
 			printf("dest IP: %d", ping_ctx->dest_ip);
@@ -101,5 +103,5 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 		tmp++;
 	}
 	tmp = NULL;
-	return (1);
+	return (0);
 }

@@ -1,6 +1,7 @@
 #include "ft_ping.h"
 
 void    ping_loop(t_ping_ctx *ping_ctx) {
+    (void)ping_ctx;
     while (1) {
         printf("111\n");
         sleep(1);
@@ -21,15 +22,20 @@ int main(int argc, char **argv) {
     }
     memset(ping_ctx, 0, sizeof(t_ping_ctx));
     ping_ctx->ttl = 64;
-    if (!parse_ping_args(argc - 1, argv + 1, ping_ctx)) {
+    int ret = parse_ping_args(argc - 1, argv + 1, ping_ctx);
+    if (ret != 0) {
         free(ping_ctx);
-        exit(2);
+        return ret;
     }
-    if (!init_socket(ping_ctx)) {
+    if (ping_ctx->opt == HELP) {
         free(ping_ctx);
-        exit(1);
+        return 0;
     }
-    init_signal(ping_ctx);
+    // if (!init_socket(ping_ctx)) {
+    //     free(ping_ctx);
+    //     exit(1);
+    // }
+    // init_signal(ping_ctx);
     ping_loop(ping_ctx);
     free(ping_ctx);
     return 0;
