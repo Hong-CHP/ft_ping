@@ -67,6 +67,6 @@ extern 	t_ping_ctx	*g_ctx;
 int		parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx);
 int		init_socket(t_ping_ctx *ping_ctx);
 int		init_ttl(t_ping_ctx *ping_ctx);
-int		init_signal(t_ping_ctx *ping_ctx);
+void	init_signal(t_ping_ctx *ping_ctx);
 
 #endif

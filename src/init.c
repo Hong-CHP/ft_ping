@@ -35,7 +35,8 @@ void	sigint_handler(int sig) {
 	exit(0);
 }
 
-int	init_signal(t_ping_ctx *ping_ctx) {
+
+void	init_signal(t_ping_ctx *ping_ctx) {
 	g_ctx = ping_ctx;
 	signal(SIGINT, sigint_handler);
 }

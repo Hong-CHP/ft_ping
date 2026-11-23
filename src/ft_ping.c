@@ -9,8 +9,9 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
 }
 
 void    free_ftping(t_ping_ctx *ping_ctx) {
-    if (ping_ctx->target_hostname != NULL)
+    if (ping_ctx->target_hostname != NULL) {
         free(ping_ctx->target_hostname);
+    }
     free(ping_ctx);
 }
 
@@ -27,18 +28,18 @@ int main(int argc, char **argv) {
         return(1);
     }
     memset(ping_ctx, 0, sizeof(t_ping_ctx));
-    ping_ctx->ttl = 64;
+    ping_ctx->send_ttl = 64;
     int ret = parse_ping_args(argc - 1, argv + 1, ping_ctx);
     if (ret != 0) {
-        free(ping_ctx);
+        free_ftping(ping_ctx);
         return ret;
     }
     if (ping_ctx->opt == HELP) {
-        free(ping_ctx);
+        free_ftping(ping_ctx);
         return 0;
     }
     if (!init_socket(ping_ctx)) {
-        free(ping_ctx);
+        free_ftping(ping_ctx);
         exit(1);
     }
     init_signal(ping_ctx);
