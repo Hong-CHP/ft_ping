@@ -8,6 +8,12 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
     }
 }
 
+void    free_ftping(t_ping_ctx *ping_ctx) {
+    if (ping_ctx->target_hostname != NULL)
+        free(ping_ctx->target_hostname);
+    free(ping_ctx);
+}
+
 int main(int argc, char **argv) {
     if (argc < 2) {
 		fprintf(stderr, "ft_ping: missing host operand\n");
@@ -37,6 +43,7 @@ int main(int argc, char **argv) {
     }
     init_signal(ping_ctx);
     ping_loop(ping_ctx);
-    free(ping_ctx);
+
+    free_ftping(ping_ctx);
     return 0;
 }
