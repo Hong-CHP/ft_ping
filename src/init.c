@@ -17,7 +17,7 @@ int	init_socket(t_ping_ctx *ping_ctx) {
 }
 
 int	init_ttl(t_ping_ctx *ping_ctx) {
-	int ttl_val = ping_ctx->ttl;
+	int ttl_val = ping_ctx->send_ttl;
 	if (setsockopt(ping_ctx->sockfd, IPPROTO_IP, IP_TTL, &ttl_val, sizeof(ttl_val)) < 0) {
 		perror("ft_ping: setsockopt IP_TTL\n");
 		return (0);

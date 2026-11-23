@@ -50,7 +50,8 @@ typedef struct s_ping_ctx
 	char	*target_hostname;
 	uint32_t source_ip;
 	uint32_t dest_ip;
-	uint8_t ttl;
+	uint8_t send_ttl;
+	uint8_t recv_ttl;
 	int		verbose;
 	int		sockfd;
 	int		sent_count;

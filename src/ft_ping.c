@@ -31,11 +31,11 @@ int main(int argc, char **argv) {
         free(ping_ctx);
         return 0;
     }
-    // if (!init_socket(ping_ctx)) {
-    //     free(ping_ctx);
-    //     exit(1);
-    // }
-    // init_signal(ping_ctx);
+    if (!init_socket(ping_ctx)) {
+        free(ping_ctx);
+        exit(1);
+    }
+    init_signal(ping_ctx);
     ping_loop(ping_ctx);
     free(ping_ctx);
     return 0;

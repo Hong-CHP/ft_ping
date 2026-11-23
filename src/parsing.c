@@ -96,9 +96,8 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 				return(1);
 			}
 			get_hostname(*tmp, ping_ctx);
-			printf("dest IP: %d", ping_ctx->dest_ip);
-			if (ping_ctx->opt == HELP)
-				return (0);
+			printf("dest IP: %d\n", ping_ctx->dest_ip);
+			printf("dest hostname: %s\n", ping_ctx->target_hostname);
 		}
 		tmp++;
 	}

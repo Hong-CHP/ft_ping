@@ -34,7 +34,7 @@ This is a project about reproduct ping implementation from inetutils-2.0 in prog
 * 2 bytes(48-64): checksum
 * 2 bytes(16-32): id
 * 2 bytes(32-48): sequence
-* 54 bytes(default): payload
+* 56 bytes(default): payload
 
 ### Raw Socket
 ### Checksum
