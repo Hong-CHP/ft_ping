@@ -37,6 +37,12 @@ typedef struct s_icmphdr
 	uint16_t sequence;
 }				t_icmphdr;
 
+typedef struct s_icmp_packet
+{
+	t_icmphdr	hdr;
+	char	payload[56];
+}				t_icmp_packet;
+
 typedef enum s_opt_type {
 	NO_OPT,
 	VERBOSE,

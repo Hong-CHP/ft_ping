@@ -2,8 +2,15 @@
 
 void    ping_loop(t_ping_ctx *ping_ctx) {
     (void)ping_ctx;
+    t_icmp_packet   packet;
+    int seq = 0;
     while (1) {
         printf("111\n");
+        memset(&packet, 0, sizeof(t_icmp_packet));
+        // build icmp header, payload adn checksum accomplished
+        build_icmp_packet(&packet, seq);
+        
+        seq++;
         sleep(1);
     }
 }

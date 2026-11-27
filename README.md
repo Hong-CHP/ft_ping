@@ -51,7 +51,7 @@ An initial value from destination return in Echo Replay, -1 by passing a routage
 * ttl
 ### 3. build echo request
 * build ICMP header (8 bytes)
-* build ICMP payload (54 bytes)
+* build ICMP payload (56 bytes)
 * checksum
 ### 4. send
 * sendto
