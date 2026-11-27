@@ -23,6 +23,6 @@ void    build_icmp_packet(t_icmp_packet *packet, int seq) {
     (packet->hdr).sequence = htons(seq);
        
     fill_payload(packet);
-    
+
     (packet->hdr).checksum = icmp_checksum(&packet, sizeof(packet));
 }
