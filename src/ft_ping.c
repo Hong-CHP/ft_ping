@@ -9,7 +9,7 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
         memset(&packet, 0, sizeof(t_icmp_packet));
         // build icmp header, payload adn checksum accomplished
         build_icmp_packet(&packet, seq);
-        
+        sendto(ping_ctx, &packet, sizeof(packet), );
         seq++;
         sleep(1);
     }
