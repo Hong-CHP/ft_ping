@@ -23,21 +23,18 @@ void    fill_payload(t_icmp_packet *packet) {
     struct timeval tv;
     gettimeofday(&tv, NULL);
     memcpy(packet->payload, &tv, sizeof(tv));
-    size_t payload_len = strlen(packet->payload);
-    if (payload_len < 56) {
-        while (payload_len != 56)
-            packet->payload[payload_len++] = 'a';
-    }
+    for (size_t i = sizeof(tv); i < sizeof(packet->payload); ++i)
+            packet->payload[i] = 'a';
 }
 
 void    build_icmp_packet(t_icmp_packet *packet, int seq) {
     (packet->hdr).type = ECHO_REQUEST;
-    (packet->hdr).code = 8;
+    (packet->hdr).code = 0;
     (packet->hdr).checksum = 0;
     (packet->hdr).id = htons(getpid());
     (packet->hdr).sequence = htons(seq);
        
     fill_payload(packet);
 
-    (packet->hdr).checksum = icmp_checksum(&packet, sizeof(packet));
+    (packet->hdr).checksum = icmp_checksum(packet, sizeof(t_icmp_packet));
 }

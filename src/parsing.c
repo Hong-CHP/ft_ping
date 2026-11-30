@@ -66,7 +66,7 @@ int	get_hostname(char *arg, t_ping_ctx *ping_ctx) {
 	ping_ctx->target_hostname = strdup(arg);
 	freeaddrinfo(res);
 	return (1);
-}   
+}
 
 int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 	char **tmp = argv;
