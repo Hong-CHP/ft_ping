@@ -63,6 +63,7 @@ int	get_hostname(char *arg, t_ping_ctx *ping_ctx) {
 	}
 	struct sockaddr_in *addr = (struct sockaddr_in *)res->ai_addr;
 	ping_ctx->dest_ip = addr->sin_addr.s_addr;
+	ping_ctx->target_addr = *addr;
 	ping_ctx->target_hostname = strdup(arg);
 	freeaddrinfo(res);
 	return (1);

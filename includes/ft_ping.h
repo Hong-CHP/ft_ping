@@ -54,6 +54,7 @@ typedef struct s_ping_ctx
 {
 	t_opt_type	opt;
 	char	*target_hostname;
+	struct	sockaddr_in	target_addr;
 	uint32_t source_ip;
 	uint32_t dest_ip;
 	uint8_t send_ttl;
