@@ -4,21 +4,29 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
     (void)ping_ctx;
     t_icmp_packet   packet;
     int seq = 0;
+
     while (1) {
         printf("111\n");
         memset(&packet, 0, sizeof(t_icmp_packet));
         // build icmp header, payload adn checksum accomplished
         build_icmp_packet(&packet, seq);
-        sendto(ping_ctx, &packet, sizeof(packet), );
+        if (sendto(ping_ctx->sockfd, &packet, sizeof(packet), 0, (struct sockaddr *)&ping_ctx->target_addr, sizeof(ping_ctx->target_addr)) < 0) {
+            fprintf(stderr, "sendto error\n");
+        }
+        
         seq++;
         sleep(1);
     }
 }
 
 void    free_ftping(t_ping_ctx *ping_ctx) {
-    if (ping_ctx->target_hostname != NULL) {
+    if (!ping_ctx)
+        return ;
+    if (ping_ctx->target_hostname) {
         free(ping_ctx->target_hostname);
     }
+    if (ping_ctx->sockfd > 0)
+        close(ping_ctx->sockfd);
     free(ping_ctx);
 }
 
