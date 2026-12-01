@@ -2,18 +2,20 @@
 
 void    ping_loop(t_ping_ctx *ping_ctx) {
     (void)ping_ctx;
-    t_icmp_packet   packet;
+    t_icmp_packet   send_packet;
+    t_icmp_packet   recv_packet;
     int seq = 0;
     char recvbuf[1024];
     struct  sockaddr_in src_addr;
     socklen_t   addrlen = sizeof(src_addr);
+    t_iphdr iphdr;
 
     while (1) {
         printf("111\n");
-        memset(&packet, 0, sizeof(t_icmp_packet));
+        memset(&send_packet, 0, sizeof(t_icmp_packet));
         // build icmp header, payload adn checksum accomplished
-        build_icmp_packet(&packet, seq);
-        if (sendto(ping_ctx->sockfd, &packet, sizeof(packet), 0, (struct sockaddr *)&ping_ctx->target_addr, sizeof(ping_ctx->target_addr)) < 0)
+        build_icmp_packet(&send_packet, seq);
+        if (sendto(ping_ctx->sockfd, &send_packet, sizeof(packet), 0, (struct sockaddr *)&ping_ctx->target_addr, sizeof(ping_ctx->target_addr)) < 0)
             fprintf(stderr, "sendto error\n");
         else
             ping_ctx->send_count++;
@@ -21,7 +23,7 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
             fprintf(stderr, "recvfrom error\n");
         else
             ping_ctx->recv_count++;
-        
+        parse_ping_recv(&iphdr, ping_ctx, &recv_packet);
         seq++;
         sleep(1);
     }

@@ -105,3 +105,7 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 	tmp = NULL;
 	return (0);
 }
+
+int	parse_ping_recv(t_iphdr	*iphdr, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet) {
+	
+}
