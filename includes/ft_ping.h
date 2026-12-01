@@ -69,18 +69,10 @@ typedef struct s_ping_ctx
 	double	rtt_sum_sq;
 }				t_ping_ctx;
 
-typedef struct  s_iphdr
-{
-	uint8_t	ihl;
-	uint8_t	ttl;
-	uint8_t	proto;	
-}				t_iphdr;
-
-
 extern 	t_ping_ctx	*g_ctx;
 
 int		parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx);
-int		parse_ping_recv(t_iphdr	*iphdr, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet);
+int		parse_ping_recv(t_iphdr	*iphdr, char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet);
 
 int		init_socket(t_ping_ctx *ping_ctx);
 int		init_ttl(t_ping_ctx *ping_ctx);

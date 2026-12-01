@@ -8,7 +8,6 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
     char recvbuf[1024];
     struct  sockaddr_in src_addr;
     socklen_t   addrlen = sizeof(src_addr);
-    t_iphdr iphdr;
 
     while (1) {
         printf("111\n");
@@ -23,7 +22,7 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
             fprintf(stderr, "recvfrom error\n");
         else
             ping_ctx->recv_count++;
-        parse_ping_recv(&iphdr, ping_ctx, &recv_packet);
+        parse_ping_recv(recv_buf, ping_ctx, &recv_packet);
         seq++;
         sleep(1);
     }
