@@ -6,6 +6,7 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
     int seq = 0;
     char recvbuf[1024];
     struct  sockaddr_in src_addr;
+    socklen_t   addrlen = sizeof(src_addr);
 
     while (1) {
         printf("111\n");
@@ -16,7 +17,7 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
             fprintf(stderr, "sendto error\n");
         else
             ping_ctx->send_count++;
-        if (recvfrom(ping_ctx->sockfd, &recvbuf, sizeof(recvbuf), 0, (struct sockaddr *)&src_addr, sizeof(src_addr)) < 0)
+        if (recvfrom(ping_ctx->sockfd, &recvbuf, sizeof(recvbuf), 0, (struct sockaddr *)&src_addr, &addrlen) < 0)
             fprintf(stderr, "recvfrom error\n");
         else
             ping_ctx->recv_count++;
