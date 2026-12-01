@@ -22,7 +22,7 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
             fprintf(stderr, "recvfrom error\n");
         else
             ping_ctx->recv_count++;
-        parse_ping_recv(recv_buf, ping_ctx, &recv_packet);
+        parse_ping_recv(recv_buf, ping_ctx, &recv_packet, send_packet);
         seq++;
         sleep(1);
     }
