@@ -19,7 +19,7 @@ uint16_t    icmp_checksum(void *packet, size_t size) {
 }
 
 void    fill_payload(t_icmp_packet *packet) {
-    memset(packet->payload, 0, izeof(packet->payload));
+    memset(packet->payload, 0, sizeof(packet->payload));
     struct timeval tv;
     gettimeofday(&tv, NULL);
     memcpy(packet->payload, &tv, sizeof(tv));

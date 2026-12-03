@@ -13,6 +13,8 @@
 # include <netdb.h>
 # include <string.h>
 # include <signal.h>
+# include <netinet/ip.h>
+# include <sys/time.h>
 
 typedef enum e_icmp_proto_type
 {
@@ -72,12 +74,15 @@ typedef struct s_ping_ctx
 extern 	t_ping_ctx	*g_ctx;
 
 int		parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx);
-void	parse_ping_recv(t_iphdr	*iphdr, char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet);
+void	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet, t_icmp_packet sent_packet);
 
 int		init_socket(t_ping_ctx *ping_ctx);
 int		init_ttl(t_ping_ctx *ping_ctx);
 void	init_signal(t_ping_ctx *ping_ctx);
 
 void    build_icmp_packet(t_icmp_packet *packet, int seq);
+
+
+void    print_reply(t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet);
 
 #endif

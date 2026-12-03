@@ -9,20 +9,22 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
     struct  sockaddr_in src_addr;
     socklen_t   addrlen = sizeof(src_addr);
 
+    // print_firstline(ping_ctx);
+    fprintf(stdout, "PING %s (%u): 56 data bytes\n", ping_ctx->target_hostname, ping_ctx->dest_ip);
+
     while (1) {
-        printf("111\n");
         memset(&send_packet, 0, sizeof(t_icmp_packet));
         // build icmp header, payload adn checksum accomplished
         build_icmp_packet(&send_packet, seq);
-        if (sendto(ping_ctx->sockfd, &send_packet, sizeof(packet), 0, (struct sockaddr *)&ping_ctx->target_addr, sizeof(ping_ctx->target_addr)) < 0)
+        if (sendto(ping_ctx->sockfd, &send_packet, sizeof(send_packet), 0, (struct sockaddr *)&ping_ctx->target_addr, sizeof(ping_ctx->target_addr)) < 0)
             fprintf(stderr, "sendto error\n");
         else
-            ping_ctx->send_count++;
+            ping_ctx->sent_count++;
         if (recvfrom(ping_ctx->sockfd, &recvbuf, sizeof(recvbuf), 0, (struct sockaddr *)&src_addr, &addrlen) < 0)
             fprintf(stderr, "recvfrom error\n");
         else
             ping_ctx->recv_count++;
-        parse_ping_recv(recv_buf, ping_ctx, &recv_packet, send_packet);
+        parse_ping_recv(recvbuf, ping_ctx, &recv_packet, send_packet);
         seq++;
         sleep(1);
     }

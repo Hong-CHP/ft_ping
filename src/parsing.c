@@ -109,19 +109,24 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 void	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet, t_icmp_packet sent_packet) {
 	struct iphdr *ip;
 
+	(void)sent_packet;
+
 	ip = (struct iphdr *)recvbuf;
-	ping_ctx->ttl = ip->ttl;
+	ping_ctx->recv_ttl = ip->ttl;
 	recv_packet = (t_icmp_packet *)(recvbuf + ip->ihl * 4);
 	if (recv_packet->hdr.type == ECHO_REPLY) {
 		if (ntohs(recv_packet->hdr.id) != (getpid() & 0xFFFF))
 			return ;	
-		print_reply();
-	} else if (recv_packet->type == DESTINATION_UNREACHABLE) {
-		print_unreachable();
-	} else if (recv_packet->type == TIME_EXCEEDED) {
-		print_exceeded();
+		print_reply(ping_ctx, recv_packet);
+		// printf("Reply\n");
+	} else if (recv_packet->hdr.type == DESTINATION_UNREACHABLE) {
+		// print_unreachable();
+		printf("Unreachable\n");
+	} else if (recv_packet->hdr.type == TIME_EXCEEDED) {
+		// print_exceeded();
+		printf("Exceeded\n");
 	} else {
-		print_invalid();
+		printf("Invalid\n");
+		// print_invalid();
 	}
-
 }

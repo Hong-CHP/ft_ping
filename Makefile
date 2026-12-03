@@ -11,7 +11,9 @@ OBJ_DIR = obj
 
 SRCS = $(SRC_DIR)/ft_ping.c \
 		$(SRC_DIR)/parsing.c \
-		$(SRC_DIR)/init.c
+		$(SRC_DIR)/init.c \
+		$(SRC_DIR)/build_icmp.c \
+		$(SRC_DIR)/print_statistics.c \
 
 OBJS = $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
