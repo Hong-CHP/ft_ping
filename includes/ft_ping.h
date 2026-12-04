@@ -15,6 +15,7 @@
 # include <signal.h>
 # include <netinet/ip.h>
 # include <sys/time.h>
+# include <arpa/inet.h>
 
 typedef enum e_icmp_proto_type
 {
@@ -56,6 +57,7 @@ typedef struct s_ping_ctx
 {
 	t_opt_type	opt;
 	char	*target_hostname;
+	char	ip_str[INET_ADDRSTRLEN];
 	struct	sockaddr_in	target_addr;
 	uint32_t source_ip;
 	uint32_t dest_ip;
@@ -82,7 +84,7 @@ void	init_signal(t_ping_ctx *ping_ctx);
 
 void    build_icmp_packet(t_icmp_packet *packet, int seq);
 
-
+void    print_firstline(t_ping_ctx *ping_ctx, char *ip_str);
 void    print_reply(t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet);
 
 #endif

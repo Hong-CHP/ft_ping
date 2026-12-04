@@ -52,6 +52,8 @@ int	get_hostname(char *arg, t_ping_ctx *ping_ctx) {
 	struct addrinfo *res;
 	int	s;
 
+    inet_ntop(AF_INET, &(ping_ctx->target_addr.sin_addr.s_addr), ping_ctx->ip_str, sizeof(ping_ctx->ip_str));
+
 	memset(&hints, 0, sizeof(hints));
 	hints.ai_family = AF_INET;
 	hints.ai_socktype = SOCK_RAW;
@@ -97,8 +99,6 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 				return(1);
 			}
 			get_hostname(*tmp, ping_ctx);
-			printf("dest IP: %d\n", ping_ctx->dest_ip);
-			printf("dest hostname: %s\n", ping_ctx->target_hostname);
 		}
 		tmp++;
 	}
@@ -108,6 +108,7 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 
 void	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet, t_icmp_packet sent_packet) {
 	struct iphdr *ip;
+	
 
 	(void)sent_packet;
 

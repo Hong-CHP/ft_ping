@@ -10,7 +10,7 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
     socklen_t   addrlen = sizeof(src_addr);
 
     // print_firstline(ping_ctx);
-    fprintf(stdout, "PING %s (%u): 56 data bytes\n", ping_ctx->target_hostname, ping_ctx->dest_ip);
+    print_firstline(ping_ctx, ping_ctx->ip_str);
 
     while (1) {
         memset(&send_packet, 0, sizeof(t_icmp_packet));
