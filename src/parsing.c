@@ -52,8 +52,6 @@ int	get_hostname(char *arg, t_ping_ctx *ping_ctx) {
 	struct addrinfo *res;
 	int	s;
 
-    inet_ntop(AF_INET, &(ping_ctx->target_addr.sin_addr.s_addr), ping_ctx->ip_str, sizeof(ping_ctx->ip_str));
-
 	memset(&hints, 0, sizeof(hints));
 	hints.ai_family = AF_INET;
 	hints.ai_socktype = SOCK_RAW;
@@ -67,6 +65,8 @@ int	get_hostname(char *arg, t_ping_ctx *ping_ctx) {
 	ping_ctx->dest_ip = addr->sin_addr.s_addr;
 	ping_ctx->target_addr = *addr;
 	ping_ctx->target_hostname = strdup(arg);
+	inet_ntop(AF_INET, &(ping_ctx->target_addr.sin_addr.s_addr), ping_ctx->ip_str, sizeof(ping_ctx->ip_str));
+
 	freeaddrinfo(res);
 	return (1);
 }
@@ -115,6 +115,7 @@ void	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_pa
 	ip = (struct iphdr *)recvbuf;
 	ping_ctx->recv_ttl = ip->ttl;
 	recv_packet = (t_icmp_packet *)(recvbuf + ip->ihl * 4);
+	recv_packet->hdr.sequence = ntohs(recv_packet->hdr.sequence);
 	if (recv_packet->hdr.type == ECHO_REPLY) {
 		if (ntohs(recv_packet->hdr.id) != (getpid() & 0xFFFF))
 			return ;	
