@@ -116,19 +116,4 @@ void	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_pa
 	ping_ctx->recv_ttl = ip->ttl;
 	recv_packet = (t_icmp_packet *)(recvbuf + ip->ihl * 4);
 	recv_packet->hdr.sequence = ntohs(recv_packet->hdr.sequence);
-	if (recv_packet->hdr.type == ECHO_REPLY) {
-		if (ntohs(recv_packet->hdr.id) != (getpid() & 0xFFFF))
-			return ;	
-		print_reply(ping_ctx, recv_packet);
-		// printf("Reply\n");
-	} else if (recv_packet->hdr.type == DESTINATION_UNREACHABLE) {
-		// print_unreachable();
-		printf("Unreachable\n");
-	} else if (recv_packet->hdr.type == TIME_EXCEEDED) {
-		// print_exceeded();
-		printf("Exceeded\n");
-	} else {
-		printf("Invalid\n");
-		// print_invalid();
-	}
 }

@@ -9,7 +9,6 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
     struct  sockaddr_in src_addr;
     socklen_t   addrlen = sizeof(src_addr);
 
-    // print_firstline(ping_ctx);
     print_firstline(ping_ctx, ping_ctx->ip_str);
 
     while (1) {
@@ -25,6 +24,7 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
         else
             ping_ctx->recv_count++;
         parse_ping_recv(recvbuf, ping_ctx, &recv_packet, send_packet);
+        print_results(ping_ctx, recv_packet);
         seq++;
         sleep(1);
     }

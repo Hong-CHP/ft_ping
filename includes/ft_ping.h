@@ -85,6 +85,7 @@ void	init_signal(t_ping_ctx *ping_ctx);
 void    build_icmp_packet(t_icmp_packet *packet, int seq);
 
 void    print_firstline(t_ping_ctx *ping_ctx, char *ip_str);
-void    print_reply(t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet);
+void    print_results(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet);
+void    print_reply(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet);
 
 #endif
