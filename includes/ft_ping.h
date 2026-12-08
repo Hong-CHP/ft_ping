@@ -63,6 +63,7 @@ typedef struct s_ping_ctx
 	uint32_t dest_ip;
 	uint8_t send_ttl;
 	uint8_t recv_ttl;
+	ssize_t	recv_len;
 	int		verbose;
 	int		sockfd;
 	int		sent_count;
@@ -76,7 +77,7 @@ typedef struct s_ping_ctx
 extern 	t_ping_ctx	*g_ctx;
 
 int		parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx);
-void	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet, t_icmp_packet sent_packet);
+int		parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet, ssize_t n);
 
 int		init_socket(t_ping_ctx *ping_ctx);
 int		init_ttl(t_ping_ctx *ping_ctx);

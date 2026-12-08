@@ -57,10 +57,8 @@ int	get_hostname(char *arg, t_ping_ctx *ping_ctx) {
 	hints.ai_socktype = SOCK_RAW;
 
 	s = getaddrinfo(arg, NULL, &hints, &res);
-	if (s != 0) {
-		fprintf(stderr, "ft_ping: getaddrinfo: %s", gai_strerror(s));
+	if (s != 0)
 		return (0);
-	}
 	struct sockaddr_in *addr = (struct sockaddr_in *)res->ai_addr;
 	ping_ctx->dest_ip = addr->sin_addr.s_addr;
 	ping_ctx->target_addr = *addr;
@@ -96,9 +94,12 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 		} else {
 			if (contain_space_char(*tmp)) {
 				fprintf(stderr, "ft_ping: unknown host\n");
-				return(1);
+				return (1);
 			}
-			get_hostname(*tmp, ping_ctx);
+			if (!get_hostname(*tmp, ping_ctx)) {
+				fprintf(stderr, "ft_ping: unknow host\n");
+				return (1);
+			}
 		}
 		tmp++;
 	}
@@ -106,14 +107,21 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 	return (0);
 }
 
-void	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet, t_icmp_packet sent_packet) {
+int	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet, ssize_t n) {
 	struct iphdr *ip;
-	
-
-	(void)sent_packet;
-
 	ip = (struct iphdr *)recvbuf;
+	
+	int ip_len = ip->ihl * 4;
+	if (n < (ip_len + (ssize_t)sizeof(t_icmphdr)))
+		return 0;
+	
 	ping_ctx->recv_ttl = ip->ttl;
-	recv_packet = (t_icmp_packet *)(recvbuf + ip->ihl * 4);
+	ping_ctx->recv_len = n - ip_len;
+	size_t cp = n - ip_len;
+	if (cp > sizeof(*recv_packet))
+		cp = sizeof(*recv_packet);
+	
+	memcpy(recv_packet, recvbuf + ip_len, cp);
 	recv_packet->hdr.sequence = ntohs(recv_packet->hdr.sequence);
+	return 1;
 }
