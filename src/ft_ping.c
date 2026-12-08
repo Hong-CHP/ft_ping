@@ -9,10 +9,12 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
     struct  sockaddr_in src_addr;
     socklen_t   addrlen = sizeof(src_addr);
     int got_reply = 0;
+    struct timeval send_time recv_time;
 
     print_firstline(ping_ctx, ping_ctx->ip_str);
 
     while (1) {
+        // reset values
         memset(&send_packet, 0, sizeof(t_icmp_packet));
         memset(&recvbuf, 0, 1024);
         memset(&recv_packet, 0, sizeof(t_icmp_packet));
@@ -21,13 +23,19 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
 
         // build icmp header, payload adn checksum accomplished
         build_icmp_packet(&send_packet, seq);
+
+        // send icmp package
+        gettimeofday(&send_time, NULL);
         if (sendto(ping_ctx->sockfd, &send_packet, sizeof(send_packet), 0, (struct sockaddr *)&ping_ctx->target_addr, sizeof(ping_ctx->target_addr)) < 0)
             fprintf(stderr, "sendto error\n");
         else
             ping_ctx->sent_count++;
 
+        // recv icmp package
         while (!got_reply) {
             n = recvfrom(ping_ctx->sockfd, &recvbuf, sizeof(recvbuf), 0, (struct sockaddr *)&src_addr, &addrlen);
+            gettimeofday(&recv_time, NULL);
+            calc_rtt(ping_ctx, send_time, recv_time);
             if (n < 0) {
                 if (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR)
                     fprintf(stderr, "recvfrom error\n");

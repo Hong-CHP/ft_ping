@@ -68,6 +68,7 @@ typedef struct s_ping_ctx
 	int		sockfd;
 	int		sent_count;
 	int		recv_count;
+	
 	double	rtt_min;
 	double	rtt_max;
 	double	rtt_sum;

@@ -132,3 +132,7 @@ int	is_my_reply(t_icmp_packet recv_packet, int seq) {
 	return recv_packet.hdr.id == (getpid() & 0xFFFF)
 		&& recv_packet.hdr.sequence == seq;
 }
+
+void	calc_rtt(t_ping_ctx *ping_ctx, struct timeval send_time, struct timeval recv_time) {
+	double rtt = (recv_time);
+}
