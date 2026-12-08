@@ -78,9 +78,11 @@ extern 	t_ping_ctx	*g_ctx;
 
 int		parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx);
 int		parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet, ssize_t n);
+int		is_my_reply(t_icmp_packet recv_packet, int seq);
 
 int		init_socket(t_ping_ctx *ping_ctx);
 int		init_ttl(t_ping_ctx *ping_ctx);
+int		init_timeout(t_ping_ctx *ping_ctx);
 void	init_signal(t_ping_ctx *ping_ctx);
 
 void    build_icmp_packet(t_icmp_packet *packet, int seq);

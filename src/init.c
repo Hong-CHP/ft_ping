@@ -25,6 +25,18 @@ int	init_ttl(t_ping_ctx *ping_ctx) {
 	return (1);
 }
 
+int	init_timeout(t_ping_ctx *ping_ctx) {
+	struct timeval tv;
+
+	tv.tv_sec = 1;
+	tv.tv_usec = 0;
+	if (setsockopt(ping_ctx->sockfd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) < 0) {
+		perror("ft_ping: setsockopt SO_RCVTIMEO\n");
+		return 0;
+	}
+	return 1;
+}
+
 void	sigint_handler(int sig) {
 	(void)sig;
 	// print_statistics(g_ctx);

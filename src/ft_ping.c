@@ -1,7 +1,6 @@
 #include "ft_ping.h"
 
 void    ping_loop(t_ping_ctx *ping_ctx) {
-    (void)ping_ctx;
     t_icmp_packet   send_packet;
     t_icmp_packet   recv_packet;
     int seq = 0;
@@ -9,6 +8,7 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
     ssize_t n;
     struct  sockaddr_in src_addr;
     socklen_t   addrlen = sizeof(src_addr);
+    int got_reply = 0;
 
     print_firstline(ping_ctx, ping_ctx->ip_str);
 
@@ -17,6 +17,7 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
         memset(&recvbuf, 0, 1024);
         memset(&recv_packet, 0, sizeof(t_icmp_packet));
         addrlen = sizeof(src_addr);
+        got_reply = 0;
 
         // build icmp header, payload adn checksum accomplished
         build_icmp_packet(&send_packet, seq);
@@ -24,12 +25,20 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
             fprintf(stderr, "sendto error\n");
         else
             ping_ctx->sent_count++;
-        n = recvfrom(ping_ctx->sockfd, &recvbuf, sizeof(recvbuf), 0, (struct sockaddr *)&src_addr, &addrlen);
-        if (n < 0)
-            fprintf(stderr, "recvfrom error\n");
-        else if (parse_ping_recv(recvbuf, ping_ctx, &recv_packet, n)) {
-            ping_ctx->recv_count++;
-            print_results(ping_ctx, recv_packet);
+
+        while (!got_reply) {
+            n = recvfrom(ping_ctx->sockfd, &recvbuf, sizeof(recvbuf), 0, (struct sockaddr *)&src_addr, &addrlen);
+            if (n < 0) {
+                if (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR)
+                    fprintf(stderr, "recvfrom error\n");
+                break ;
+            }
+            else if (parse_ping_recv(recvbuf, ping_ctx, &recv_packet, n)
+                    && is_my_reply(recv_packet, seq)) {
+                ping_ctx->recv_count++;
+                print_results(ping_ctx, recv_packet);
+                got_reply = 1;
+            }
         }
         seq++;
         sleep(1);
@@ -71,6 +80,14 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (!init_socket(ping_ctx)) {
+        free_ftping(ping_ctx);
+        exit(1);
+    }
+    if (!init_ttl(ping_ctx)) {
+        free_ftping(ping_ctx);
+        exit(1);
+    }
+    if (!init_timeout(ping_ctx)) {
         free_ftping(ping_ctx);
         exit(1);
     }

@@ -9,9 +9,7 @@ void    print_reply(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet) {
 }
 
 void    print_results(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet) {
-    if (recv_packet.hdr.type == ECHO_REPLY) {
-		if (ntohs(recv_packet.hdr.id) != (getpid() & 0xFFFF))
-			return ;	
+    if (recv_packet.hdr.type == ECHO_REPLY) {	
 		print_reply(ping_ctx, recv_packet);
 		// printf("Reply\n");
 	} else if (recv_packet.hdr.type == DESTINATION_UNREACHABLE) {

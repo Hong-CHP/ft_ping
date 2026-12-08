@@ -122,6 +122,13 @@ int	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_pac
 		cp = sizeof(*recv_packet);
 	
 	memcpy(recv_packet, recvbuf + ip_len, cp);
+	recv_packet->hdr.id = ntohs(recv_packet->hdr.id);
 	recv_packet->hdr.sequence = ntohs(recv_packet->hdr.sequence);
 	return 1;
+}
+
+
+int	is_my_reply(t_icmp_packet recv_packet, int seq) {
+	return recv_packet.hdr.id == (getpid() & 0xFFFF)
+		&& recv_packet.hdr.sequence == seq;
 }
