@@ -69,6 +69,7 @@ typedef struct s_ping_ctx
 	int		sent_count;
 	int		recv_count;
 	
+	double	rtt;
 	double	rtt_min;
 	double	rtt_max;
 	double	rtt_sum;
@@ -80,6 +81,7 @@ extern 	t_ping_ctx	*g_ctx;
 int		parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx);
 int		parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet, ssize_t n);
 int		is_my_reply(t_icmp_packet recv_packet, int seq);
+void	calc_rtt(t_ping_ctx *ping_ctx, struct timeval send_time, struct timeval recv_time);
 
 int		init_socket(t_ping_ctx *ping_ctx);
 int		init_ttl(t_ping_ctx *ping_ctx);

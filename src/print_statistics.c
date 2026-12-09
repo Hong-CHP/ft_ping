@@ -5,7 +5,7 @@ void    print_firstline(t_ping_ctx *ping_ctx, char *ip_str) {
 }
 
 void    print_reply(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet) {
-    fprintf(stdout, "%lu bytes from %s: icmp_seq=%u ttl=%u time=0.000 ms\n", sizeof(recv_packet), ping_ctx->ip_str, recv_packet.hdr.sequence, ping_ctx->recv_ttl);
+    fprintf(stdout, "%lu bytes from %s: icmp_seq=%u ttl=%u time=%.3f ms\n", sizeof(recv_packet), ping_ctx->ip_str, recv_packet.hdr.sequence, ping_ctx->recv_ttl, ping_ctx->rtt);
 }
 
 void    print_results(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet) {

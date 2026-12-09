@@ -134,5 +134,10 @@ int	is_my_reply(t_icmp_packet recv_packet, int seq) {
 }
 
 void	calc_rtt(t_ping_ctx *ping_ctx, struct timeval send_time, struct timeval recv_time) {
-	double rtt = (recv_time);
+	ping_ctx->rtt = (double)(recv_time.tv_sec - send_time.tv_sec) * 1000 + (double)(recv_time.tv_usec - send_time.tv_usec) / 1000;
+	if (ping_ctx->rtt > ping_ctx->rtt_max)
+		ping_ctx->rtt_max = ping_ctx->rtt;
+	if (ping_ctx->rtt < ping_ctx->rtt_min)
+		ping_ctx->rtt_min = ping_ctx->rtt;
+	ping_ctx->rtt_sum += ping_ctx->rtt;
 }

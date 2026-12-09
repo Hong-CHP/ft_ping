@@ -9,7 +9,7 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
     struct  sockaddr_in src_addr;
     socklen_t   addrlen = sizeof(src_addr);
     int got_reply = 0;
-    struct timeval send_time recv_time;
+    struct timeval send_time, recv_time;
 
     print_firstline(ping_ctx, ping_ctx->ip_str);
 
@@ -78,6 +78,8 @@ int main(int argc, char **argv) {
     }
     memset(ping_ctx, 0, sizeof(t_ping_ctx));
     ping_ctx->send_ttl = 64;
+    ping_ctx->rtt_max = -1;
+    ping_ctx->rtt_min = 1000;
     int ret = parse_ping_args(argc - 1, argv + 1, ping_ctx);
     if (ret != 0) {
         free_ftping(ping_ctx);
