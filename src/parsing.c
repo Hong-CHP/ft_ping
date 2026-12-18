@@ -17,8 +17,6 @@ char	get_option(char *option, t_ping_ctx *ping_ctx) {
 			return '\0';
 		}
 		if (option[1] == '?') {
-			// print_usage();
-			printf("print usage\n");
 			ping_ctx->opt = HELP;
 			return '?';
 		} else if (option[1] == 'v') {
@@ -26,8 +24,6 @@ char	get_option(char *option, t_ping_ctx *ping_ctx) {
 			int i = 2;
 			while (option[i]) {			
 				if (option[i] == '?') {
-					// print_usage();
-					printf("print usage\n");
 					ping_ctx->opt = HELP;
 					return '?';
 				} else if (option[i] != 'v') {

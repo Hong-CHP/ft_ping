@@ -94,5 +94,6 @@ void    print_firstline(t_ping_ctx *ping_ctx, char *ip_str);
 void    print_results(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet);
 void    print_reply(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet);
 void	print_statistics(t_ping_ctx *g_ctx);
+void	print_usage(void);
 
 #endif
