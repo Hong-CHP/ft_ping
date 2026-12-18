@@ -23,3 +23,9 @@ void    print_results(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet) {
 		// print_invalid();
 	}
 }
+
+void	print_statistics(t_ping_ctx *g_ctx) {
+	fprintf(stdout, "--- %s ping statistics ---\n", g_ctx->target_hostname);
+	fprintf(stdout, "%d packets transmitted, %d packets received, %d%% packet loss\n", g_ctx->sent_count, g_ctx->recv_count, 100 - (g_ctx->recv_count / g_ctx->sent_count) * 100);
+	fprintf(stdout, "round-trip min/avg/max/stddev = %.3f/%.3f/%.3f/%d ms\n", g_ctx->rtt_min, g_ctx->rtt_sum / g_ctx->recv_count, g_ctx->rtt_max, 0);
+}

@@ -39,8 +39,7 @@ int	init_timeout(t_ping_ctx *ping_ctx) {
 
 void	sigint_handler(int sig) {
 	(void)sig;
-	// print_statistics(g_ctx);
-	printf("print statistics\n");
+	print_statistics(g_ctx);
 	close(g_ctx->sockfd);
 	free(g_ctx->target_hostname);
 	free(g_ctx);
