@@ -13,7 +13,7 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
 
     print_firstline(ping_ctx, ping_ctx->ip_str);
 
-    while (1) {
+    while (!g_stop) {
         // reset values
         memset(&send_packet, 0, sizeof(t_icmp_packet));
         memset(&recvbuf, 0, 1024);
@@ -32,24 +32,25 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
             ping_ctx->sent_count++;
 
         // recv icmp package
-        while (!got_reply) {
+        while (!g_stop && !got_reply) {
             n = recvfrom(ping_ctx->sockfd, &recvbuf, sizeof(recvbuf), 0, (struct sockaddr *)&src_addr, &addrlen);
-            gettimeofday(&recv_time, NULL);
-            calc_rtt(ping_ctx, send_time, recv_time);
             if (n < 0) {
                 if (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR)
                     fprintf(stderr, "recvfrom error\n");
                 break ;
             }
             else if (parse_ping_recv(recvbuf, ping_ctx, &recv_packet, n)
-                    && is_my_reply(recv_packet, seq)) {
+                && is_my_reply(recv_packet, seq)) {
+                gettimeofday(&recv_time, NULL);
+                calc_rtt(ping_ctx, send_time, recv_time);
                 ping_ctx->recv_count++;
                 print_results(ping_ctx, recv_packet);
                 got_reply = 1;
             }
         }
+        if (g_stop)
+            break;
         seq++;
-        sleep(1);
     }
 }
 
@@ -68,18 +69,19 @@ int main(int argc, char **argv) {
     if (argc < 2) {
 		fprintf(stderr, "ft_ping: missing host operand\n");
 		fprintf(stderr, "Try 'ping --help' or 'ping --usage' for more information.\n");
-        return(127);
+        return 64;
     }
     t_ping_ctx  *ping_ctx;
     ping_ctx = malloc(sizeof(t_ping_ctx));
     if (!ping_ctx) {
         fprintf(stderr, "malloc failed\n");
-        return(1);
+        return 1;
     }
     memset(ping_ctx, 0, sizeof(t_ping_ctx));
     ping_ctx->send_ttl = 64;
     ping_ctx->rtt_max = -1;
-    ping_ctx->rtt_min = 1000;
+    ping_ctx->rtt_min = DBL_MAX;
+    ping_ctx->sockfd = -1;
     int ret = parse_ping_args(argc - 1, argv + 1, ping_ctx);
     if (ret != 0) {
         free_ftping(ping_ctx);
@@ -92,19 +94,25 @@ int main(int argc, char **argv) {
     }
     if (!init_socket(ping_ctx)) {
         free_ftping(ping_ctx);
-        exit(1);
+        return 1;
     }
     if (!init_ttl(ping_ctx)) {
         free_ftping(ping_ctx);
-        exit(1);
+        return 1;
     }
     if (!init_timeout(ping_ctx)) {
         free_ftping(ping_ctx);
-        exit(1);
+        return 1;
     }
     init_signal(ping_ctx);
     ping_loop(ping_ctx);
-
+    ret = (ping_ctx->recv_count == 0) ? 1 : 0;
+    print_packets(ping_ctx);
+    if (ret == 1) {
+        free_ftping(ping_ctx);
+        return ret;
+    }
+    print_statistics(ping_ctx);
     free_ftping(ping_ctx);
-    return 0;
+    return ret;
 }

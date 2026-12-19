@@ -16,6 +16,8 @@
 # include <netinet/ip.h>
 # include <sys/time.h>
 # include <arpa/inet.h>
+# include <math.h>
+# include <float.h>
 
 typedef enum e_icmp_proto_type
 {
@@ -76,7 +78,8 @@ typedef struct s_ping_ctx
 	double	rtt_sum_sq;
 }				t_ping_ctx;
 
-extern 	t_ping_ctx	*g_ctx;
+// extern 	t_ping_ctx	*g_ctx;
+extern	volatile	sig_atomic_t	g_stop;
 
 int		parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx);
 int		parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet, ssize_t n);
@@ -94,6 +97,7 @@ void    print_firstline(t_ping_ctx *ping_ctx, char *ip_str);
 void    print_results(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet);
 void    print_reply(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet);
 void	print_statistics(t_ping_ctx *g_ctx);
+void	print_packets(t_ping_ctx *g_ctx);
 void	print_usage(void);
 
 #endif

@@ -1,6 +1,7 @@
 #include "ft_ping.h"
 
-t_ping_ctx	*g_ctx = NULL;
+// t_ping_ctx	*g_ctx = NULL;
+volatile	sig_atomic_t	g_stop = 0;
 
 int	init_socket(t_ping_ctx *ping_ctx) {
 	int sockfd = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
@@ -39,15 +40,23 @@ int	init_timeout(t_ping_ctx *ping_ctx) {
 
 void	sigint_handler(int sig) {
 	(void)sig;
-	print_statistics(g_ctx);
-	close(g_ctx->sockfd);
-	free(g_ctx->target_hostname);
-	free(g_ctx);
-	exit(0);
+	g_stop = 1;
+	// print_statistics(g_ctx);
+	// close(g_ctx->sockfd);
+	// free(g_ctx->target_hostname);
+	// free(g_ctx);
+	// exit(0);
 }
 
 
 void	init_signal(t_ping_ctx *ping_ctx) {
-	g_ctx = ping_ctx;
-	signal(SIGINT, sigint_handler);
+	// g_ctx = ping_ctx;
+	// signal(SIGINT, sigint_handler);
+	(void)ping_ctx;
+	struct sigaction sa;
+	memset(&sa, 0, sizeof(sa));
+	sa.sa_handler = sigint_handler;
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = 0;
+	sigaction(SIGINT, &sa, NULL);
 }
