@@ -50,9 +50,9 @@ typedef struct s_icmp_packet
 
 typedef enum s_opt_type {
 	NO_OPT,
-	VERBOSE,
 	HELP,
 	INVALID,
+	TTL,
 }				t_opt_type;
 
 typedef struct s_ping_ctx

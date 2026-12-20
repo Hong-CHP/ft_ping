@@ -1,7 +1,7 @@
 # include "ft_ping.h"
 
 void    print_firstline(t_ping_ctx *ping_ctx, char *ip_str) {
-    if (ping_ctx->opt == VERBOSE) {
+    if (ping_ctx->verbose == 1) {
         uint16_t id = htons(getpid());
         fprintf(stdout, "PING %s (%s): 56 data bytes, id 0x%04x = %d\n", ping_ctx->target_hostname, ip_str, id, id);
     }

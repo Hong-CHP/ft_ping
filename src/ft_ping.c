@@ -9,7 +9,8 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
     struct  sockaddr_in src_addr;
     socklen_t   addrlen = sizeof(src_addr);
     int got_reply = 0;
-    struct timeval send_time, recv_time;
+    struct timeval send_time, recv_time, now;
+    long    elapsed_us;
 
     print_firstline(ping_ctx, ping_ctx->ip_str);
 
@@ -51,6 +52,10 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
         if (g_stop)
             break;
         seq++;
+        gettimeofday(&now, NULL);
+        elapsed_us = (now.tv_sec - send_time.tv_sec) * 1000000L + (now.tv_usec - send_time.tv_usec);
+        if (elapsed_us < 1000000L && !g_stop)
+            usleep(1000000L - elapsed_us);
     }
 }
 
