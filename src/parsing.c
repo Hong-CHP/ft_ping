@@ -169,7 +169,6 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 						return (1);
 					} else {
 						ping_ctx->send_ttl = nb;
-						i++;
 						printf("send_ttl = %d\n", ping_ctx->send_ttl);
 					}
 				}
@@ -178,13 +177,6 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 				return (64);
 			}
 		} else {
-			if (!tmp[i]) {
-				fprintf(stderr, "ft_ping: missing host operand\n");
-				fprintf(stderr, "Try 'ping --help' or 'ping --usage' for more information.\n");
-				free(opt);
-				return (127);
-			}
-			printf("tmp[i] == %s\n", tmp[i]);
 			if (contain_space_char(tmp[i])) {
 				fprintf(stderr, "ft_ping: unknown host\n");
 				free(opt);
@@ -203,6 +195,12 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 			}
 		}
 		i++;
+	}
+	if (!tmp[i] && !ping_ctx->target_hostname) {
+		fprintf(stderr, "ft_ping: missing host operand\n");
+		fprintf(stderr, "Try 'ping --help' or 'ping --usage' for more information.\n");
+		free(opt);
+		return (127);
 	}
 	free(opt);
 	tmp = NULL;
