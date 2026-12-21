@@ -93,7 +93,7 @@ int main(int argc, char **argv) {
         return ret;
     }
     if (ping_ctx->opt == HELP) {
-        print_usage();
+		print_usage();
         free_ftping(ping_ctx);
         return 0;
     }
