@@ -228,6 +228,7 @@ int	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_pac
 	memset(recv_packet, 0, sizeof(t_icmp_packet));
 	memcpy(recv_packet, recvbuf + ip_len, cp);
 
+
 	if (recv_packet->hdr.type == TIME_EXCEEDED
 		|| recv_packet->hdr.type == DESTINATION_UNREACHABLE) {
 		if (n < ip_len + 8 +(ssize_t)sizeof(struct iphdr))
@@ -246,13 +247,13 @@ int	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_pac
 	return 1;
 }
 
-
 int	is_my_reply(t_icmp_packet recv_packet, int seq) {
-	if (recv_packet.hdr.id == (getpid() & 0xFFFF)
-		&& recv_packet.hdr.sequence == seq)
+	if (recv_packet.hdr.id != (getpid() & 0xFFFF))
+		return 0;
+	if (recv_packet.hdr.type == TIME_EXCEEDED
+		|| recv_packet.hdr.type == DESTINATION_UNREACHABLE)
 		return 1;
-	printf("IS NOT MY REPLY\n");
-	return 0;
+	return (recv_packet.hdr.id == (getpid() & 0xFFFF) &&  recv_packet.hdr.sequence == seq);
 }
 
 void	calc_rtt(t_ping_ctx *ping_ctx, struct timeval send_time, struct timeval recv_time) {
