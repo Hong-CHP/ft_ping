@@ -39,9 +39,8 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
                 if (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR)
                     fprintf(stderr, "recvfrom error\n");
                 break ;
-            }
-            else if (parse_ping_recv(recvbuf, ping_ctx, &recv_packet, n)
-                && is_my_reply(recv_packet, seq)) {
+            } else if (parse_ping_recv(recvbuf, ping_ctx, &recv_packet, n)
+                    && is_my_reply(recv_packet, seq)) {
                 gettimeofday(&recv_time, NULL);
                 calc_rtt(ping_ctx, send_time, recv_time);
                 ping_ctx->recv_count++;

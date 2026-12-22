@@ -169,7 +169,6 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 						return (1);
 					} else {
 						ping_ctx->send_ttl = nb;
-						printf("send_ttl = %d\n", ping_ctx->send_ttl);
 					}
 				}
 			} else if (strcmp(opt, "-v") != 0 ) {
@@ -209,19 +208,39 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 
 int	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_packet, ssize_t n) {
 	struct iphdr *ip;
-	ip = (struct iphdr *)recvbuf;
-	
-	int ip_len = ip->ihl * 4;
-	if (n < (ip_len + (ssize_t)sizeof(t_icmphdr)))
+	int ip_len = 0;
+	struct iphdr *inner_ip;
+	int inner_len = 0;
+	t_icmphdr inner_icmp;
+
+	if (n < (ssize_t)sizeof(struct iphdr))
 		return 0;
-	
+	ip = (struct iphdr *)recvbuf;
+	ip_len = ip->ihl * 4;
+	if (ip_len < 20 || n < (ip_len + (ssize_t)sizeof(t_icmphdr)))
+		return 0;
 	ping_ctx->recv_ttl = ip->ttl;
 	ping_ctx->recv_len = n - ip_len;
+
 	size_t cp = n - ip_len;
 	if (cp > sizeof(*recv_packet))
 		cp = sizeof(*recv_packet);
-	
+	memset(recv_packet, 0, sizeof(t_icmp_packet));
 	memcpy(recv_packet, recvbuf + ip_len, cp);
+
+	if (recv_packet->hdr.type == TIME_EXCEEDED
+		|| recv_packet->hdr.type == DESTINATION_UNREACHABLE) {
+		if (n < ip_len + 8 +(ssize_t)sizeof(struct iphdr))
+			return 0;
+		inner_ip = (struct iphdr *)(recvbuf + ip_len + 8);
+		inner_len = inner_ip->ihl * 4;
+		if (inner_len < 20 || inner_ip->protocol != IPPROTO_ICMP || n < (ip_len + 8 + inner_len + 8))
+			return 0;
+		memcpy(&inner_icmp, recvbuf + ip_len + 8 + inner_len, 8);
+		recv_packet->hdr.id = inner_icmp.id;
+		recv_packet->hdr.sequence = inner_icmp.sequence;
+	} else if (recv_packet->hdr.type != ECHO_REPLY)
+		return 0;
 	recv_packet->hdr.id = ntohs(recv_packet->hdr.id);
 	recv_packet->hdr.sequence = ntohs(recv_packet->hdr.sequence);
 	return 1;
@@ -229,8 +248,11 @@ int	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_pac
 
 
 int	is_my_reply(t_icmp_packet recv_packet, int seq) {
-	return recv_packet.hdr.id == (getpid() & 0xFFFF)
-		&& recv_packet.hdr.sequence == seq;
+	if (recv_packet.hdr.id == (getpid() & 0xFFFF)
+		&& recv_packet.hdr.sequence == seq)
+		return 1;
+	printf("IS NOT MY REPLY\n");
+	return 0;
 }
 
 void	calc_rtt(t_ping_ctx *ping_ctx, struct timeval send_time, struct timeval recv_time) {
