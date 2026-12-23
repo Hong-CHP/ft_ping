@@ -43,8 +43,9 @@ void    ping_loop(t_ping_ctx *ping_ctx) {
                     && is_my_reply(recv_packet, seq)) {
                 gettimeofday(&recv_time, NULL);
                 calc_rtt(ping_ctx, send_time, recv_time);
-                ping_ctx->recv_count++;
                 print_results(ping_ctx, recv_packet);
+                if (recv_packet.hdr.type == ECHO_REPLY)
+                    ping_ctx->recv_count++;
                 got_reply = 1;
             }
         }

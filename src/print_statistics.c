@@ -10,21 +10,18 @@ void    print_firstline(t_ping_ctx *ping_ctx, char *ip_str) {
 }
 
 void    print_reply(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet) {
-    fprintf(stdout, "%lu bytes from %s: icmp_seq=%u ttl=%u time=%.3f ms\n", sizeof(recv_packet), ping_ctx->ip_str, recv_packet.hdr.sequence, ping_ctx->recv_ttl, ping_ctx->rtt);
+    fprintf(stdout, "%lu bytes from %s: icmp_seq=%u ttl=%u time=%.3f ms\n", ping_ctx->recv_len, ping_ctx->ip_str, recv_packet.hdr.sequence, ping_ctx->recv_ttl, ping_ctx->rtt);
 }
 
 void    print_results(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet) {
     if (recv_packet.hdr.type == ECHO_REPLY) {	
-		print_reply(ping_ctx, recv_packet);
-	} else if (recv_packet.hdr.type == DESTINATION_UNREACHABLE) {
-		// print_unreachable();
-		printf("Unreachable\n");
+        fprintf(stdout, "%lu bytes from %s: icmp_seq=%u ttl=%u time=%.3f ms\n", ping_ctx->recv_len, ping_ctx->ip_str, recv_packet.hdr.sequence, ping_ctx->recv_ttl, ping_ctx->rtt);
+    } else if (recv_packet.hdr.type == DESTINATION_UNREACHABLE) {
+        fprintf(stderr, "%lu bytes from %s: Destination Host Unreachable\n", ping_ctx->recv_len, ping_ctx->ip_str);
 	} else if (recv_packet.hdr.type == TIME_EXCEEDED) {
-		// print_exceeded();
-		printf("Exceeded\n");
+		fprintf(stderr, "%lu bytes from %s: Time to live exceeded\n", ping_ctx->recv_len, ping_ctx->ip_str);
 	} else {
-		printf("Invalid\n");
-		// print_invalid();
+		fprintf(stderr, "Invalid option\n");
 	}
 }
 

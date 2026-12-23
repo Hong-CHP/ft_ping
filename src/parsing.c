@@ -39,11 +39,12 @@ void	get_option(char *option, t_ping_ctx *ping_ctx, char *buf) {
 	} else if (option[1] == '-') {
 		ping_ctx->opt = TTL;
 		if (strncmp(option + 2, "ttl=", 4) == 0) {
+			
 			if (strlen(option) == 6) {
 				fprintf(stderr, "ft_ping: option value too small:\n");
 				return ;
 			}
-			char *ptr = option;
+			char *ptr = option + 6;
 			while (*ptr) {
 				if (!isdigit(*ptr)) {
 					strcpy(buf, option + 6);
@@ -171,7 +172,12 @@ int	parse_ping_args(int argc, char **argv, t_ping_ctx *ping_ctx) {
 						ping_ctx->send_ttl = nb;
 					}
 				}
-			} else if (strcmp(opt, "-v") != 0 ) {
+			}
+			else if (ping_ctx->opt == TTL && strcmp(opt, &(tmp[i][6])) == 0) {
+				long long nb = atoll(opt);
+				ping_ctx->send_ttl = nb;
+			}
+			else if (strcmp(opt, "-v") != 0 ) {
 				free(opt);
 				return (64);
 			}
@@ -227,7 +233,6 @@ int	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_pac
 		cp = sizeof(*recv_packet);
 	memset(recv_packet, 0, sizeof(t_icmp_packet));
 	memcpy(recv_packet, recvbuf + ip_len, cp);
-
 
 	if (recv_packet->hdr.type == TIME_EXCEEDED
 		|| recv_packet->hdr.type == DESTINATION_UNREACHABLE) {
