@@ -14,12 +14,31 @@ void    print_reply(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet) {
 }
 
 void    print_results(t_ping_ctx *ping_ctx, t_icmp_packet recv_packet) {
-    if (recv_packet.hdr.type == ECHO_REPLY) {	
-        fprintf(stdout, "%lu bytes from %s: icmp_seq=%u ttl=%u time=%.3f ms\n", ping_ctx->recv_len, ping_ctx->ip_str, recv_packet.hdr.sequence, ping_ctx->recv_ttl, ping_ctx->rtt);
+    struct sockaddr_in addr;
+    char hostname[NI_MAXHOST];
+
+    memset(&addr, 0, sizeof(addr));
+    memset(&hostname, 0, NI_MAXHOST);
+    addr.sin_family = AF_INET;
+    inet_pton(AF_INET, ping_ctx->ip_str, &addr.sin_addr);
+
+    getnameinfo((struct sockaddr *)&addr, sizeof(addr), hostname, sizeof(hostname), NULL, 0, NI_NAMEREQD);
+
+    if (recv_packet.hdr.type == ECHO_REPLY) {
+        if (hostname[0] != '\0')
+            fprintf(stdout, "%lu bytes from %s (%s): icmp_seq=%u ttl=%u time=%.3f ms\n", ping_ctx->recv_len, hostname, ping_ctx->ip_str, recv_packet.hdr.sequence, ping_ctx->recv_ttl, ping_ctx->rtt);
+        else
+            fprintf(stdout, "%lu bytes from %s: icmp_seq=%u ttl=%u time=%.3f ms\n", ping_ctx->recv_len, ping_ctx->ip_str, recv_packet.hdr.sequence, ping_ctx->recv_ttl, ping_ctx->rtt);
     } else if (recv_packet.hdr.type == DESTINATION_UNREACHABLE) {
-        fprintf(stderr, "%lu bytes from %s: Destination Host Unreachable\n", ping_ctx->recv_len, ping_ctx->ip_str);
+        if (hostname[0] != '\0')
+            fprintf(stderr, "%lu bytes from %s (%s): Destination Host Unreachable\n", ping_ctx->recv_len, hostname, ping_ctx->ip_str);
+        else    
+            fprintf(stderr, "%lu bytes from %s: Destination Host Unreachable\n", ping_ctx->recv_len, ping_ctx->ip_str);
 	} else if (recv_packet.hdr.type == TIME_EXCEEDED) {
-		fprintf(stderr, "%lu bytes from %s: Time to live exceeded\n", ping_ctx->recv_len, ping_ctx->ip_str);
+        if (hostname[0] != '\0')
+            fprintf(stderr, "%lu bytes from %s (%s): Time to live exceeded\n", ping_ctx->recv_len, hostname, ping_ctx->ip_str);
+        else
+		    fprintf(stderr, "%lu bytes from %s: Time to live exceeded\n", ping_ctx->recv_len, ping_ctx->ip_str);
 	} else {
 		fprintf(stderr, "Invalid option\n");
 	}

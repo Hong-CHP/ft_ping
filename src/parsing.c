@@ -89,7 +89,6 @@ int	get_hostname(char *arg, t_ping_ctx *ping_ctx) {
 	ping_ctx->dest_ip = addr->sin_addr.s_addr;
 	ping_ctx->target_addr = *addr;
 	ping_ctx->target_hostname = strdup(arg);
-	inet_ntop(AF_INET, &(ping_ctx->target_addr.sin_addr.s_addr), ping_ctx->ip_str, sizeof(ping_ctx->ip_str));
 
 	freeaddrinfo(res);
 	return (1);
@@ -225,6 +224,8 @@ int	parse_ping_recv(char *recvbuf, t_ping_ctx *ping_ctx, t_icmp_packet *recv_pac
 	ip_len = ip->ihl * 4;
 	if (ip_len < 20 || n < (ip_len + (ssize_t)sizeof(t_icmphdr)))
 		return 0;
+	ping_ctx->source_ip = ip->saddr;
+	inet_ntop(AF_INET, &(ip->saddr), ping_ctx->ip_str, sizeof(ping_ctx->ip_str));
 	ping_ctx->recv_ttl = ip->ttl;
 	ping_ctx->recv_len = n - ip_len;
 
